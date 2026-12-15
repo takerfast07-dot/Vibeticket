@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibePass — Live Event & Concert Ticketing</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            900: '#4c1d95',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-brand-500 selection:text-white overflow-x-hidden">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="sticky top-0 z-40 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetFilters()">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-pink-500 flex items-center justify-center shadow-lg shadow-brand-500/25">
+                        <i class="fa-solid fa-ticket text-white text-lg -rotate-12"></i>
+                    </div>
+                    <span class="font-display font-bold text-xl tracking-tight text-white">Vibe<span class="text-brand-500">Pass</span></span>
+                </div>
+
+                <!-- Desktop Nav Links -->
+                <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+                    <button onclick="filterByCategory('All')" class="hover:text-white transition-colors">Discover</button>
+                    <button onclick="filterByCategory('Concerts')" class="hover:text-white transition-colors">Concerts</button>
+                    <button onclick="filterByCategory('Sports')" class="hover:text-white transition-colors">Sports</button>
+                    <button onclick="filterByCategory('Theater')" class="hover:text-white transition-colors">Theater</button>
+                    <button onclick="filterByCategory('Festivals')" class="hover:text-white transition-colors">Festivals</button>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-3">
+                    <button id="my-tickets-btn" onclick="openMyTicketsModal()" class="relative px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-sm font-medium text-slate-200 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-qrcode text-brand-400"></i>
+                        <span class="hidden sm:inline">My Tickets</span>
+                        <span id="saved-tickets-badge" class="hidden px-1.5 py-0.5 text-xs font-bold bg-brand-600 text-white rounded-full">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative overflow-hidden border-b border-slate-800/80 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950">
+        <!-- Decorative Ambient Glow -->
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-full max-w-4xl h-80 bg-brand-600/20 blur-3xl rounded-full pointer-events-none"></div>
+        <div class="absolute top-20 right-10 w-64 h-64 bg-pink-600/10 blur-3xl rounded-full pointer-events-none"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 lg:pt-14 lg:pb-16">
+            <!-- Featured Banner Split -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-10">
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-300 text-xs font-semibold uppercase tracking-wider">
+                        <span class="w-2 h-2 rounded-full bg-brand-400 animate-pulse"></span>
+                        Live 2026 World Tour On Sale Now
+                    </div>
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight">
+                        Unforgettable Live <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 via-fuchsia-400 to-pink-400">Experiences</span> Await.
+                    </h1>
+                    <p class="text-slate-400 text-base sm:text-lg max-w-2xl leading-relaxed">
+                        Book verified tickets to sold-out arena tours, championship finals, Broadway premieres, and multi-day music festivals with instant mobile QR entry.
+                    </p>
+                </div>
+
+                <!-- Featured Event Spotlight Card -->
+                <div class="lg:col-span-5">
+                    <div class="group relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-900/90 shadow-2xl shadow-brand-950/40">
+                        <div class="relative h-56 sm:h-64 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=900&q=80" 
+                                 onerror="this.src='https://placehold.co/900x500/1e1b4b/a78bfa?text=Neon+Horizon+World+Tour'" 
+                                 alt="Neon Horizon World Tour" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent"></div>
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-pink-600 text-white text-xs font-bold uppercase tracking-wide shadow-md">
+                                Featured Event
+                            </span>
+                            <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between">
+                                <div>
+                                    <p class="text-xs font-semibold text-brand-300 uppercase tracking-wider">Concerts • Arena Tour</p>
+                                    <h2 class="font-display text-xl font-bold text-white">Neon Horizon: Eclipse Tour</h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 flex items-center justify-between gap-4 bg-slate-900">
+                            <div class="text-xs text-slate-300 space-y-1">
+                                <div class="flex items-center gap-1.5"><i class="fa-regular fa-calendar text-brand-400"></i> Dec 28, 2026 • 8:00 PM</div>
+                                <div class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-pink-400"></i> Madison Square Garden, NY</div>
+                            </div>
+                            <button onclick="openBookingModal(1)" class="shrink-0 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold shadow-lg shadow-brand-600/30 transition-all active:scale-95">
+                                Get Tickets
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Search & Filter Bar -->
+            <div class="p-3 sm:p-4 rounded-2xl bg-slate-900/95 border border-slate-800 shadow-xl backdrop-blur-md">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+                    <!-- Keyword Search -->
+                    <div class="lg:col-span-4 relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="search-input" placeholder="Search artists, teams, venues..." 
+                               oninput="applyFilters()"
+                               class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors">
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="lg:col-span-3 relative">
+                        <i class="fa-solid fa-layer-group absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <select id="category-filter" onchange="applyFilters()" 
+                                class="w-full pl-10 pr-8 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-brand-500 appearance-none cursor-pointer">
+                            <option value="All">All Categories</option>
+                            <option value="Concerts">Concerts</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Theater">Theater</option>
+                            <option value="Festivals">Festivals</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none"></i>
+                    </div>
+
+                    <!-- City Filter -->
+                    <div class="lg:col-span-3 relative">
+                        <i class="fa-solid fa-city absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <select id="city-filter" onchange="applyFilters()" 
+                                class="w-full pl-10 pr-8 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-brand-500 appearance-none cursor-pointer">
+                            <option value="All">All Cities</option>
+                            <option value="New York">New York, NY</option>
+                            <option value="Los Angeles">Los Angeles, CA</option>
+                            <option value="Chicago">Chicago, IL</option>
+                            <option value="London">London, UK</option>
+                            <option value="Austin">Austin, TX</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs pointer-events-none"></i>
+                    </div>
+
+                    <!-- Date Filter -->
+                    <div class="lg:col-span-2 relative">
+                        <input type="date" id="date-filter" onchange="applyFilters()" 
+                               class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:border-brand-500 cursor-pointer [color-scheme:dark]">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content: Event Discovery Grid -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- Category Quick Pills & Result Count -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0" id="category-pills">
+                <button onclick="filterByCategory('All')" data-cat="All" class="cat-pill active px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 text-white transition-all shrink-0">All Events</button>
+                <button onclick="filterByCategory('Concerts')" data-cat="Concerts" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all shrink-0">Concerts</button>
+                <button onclick="filterByCategory('Sports')" data-cat="Sports" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all shrink-0">Sports</button>
+                <button onclick="filterByCategory('Theater')" data-cat="Theater" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all shrink-0">Theater</button>
+                <button onclick="filterByCategory('Festivals')" data-cat="Festivals" class="cat-pill px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all shrink-0">Festivals</button>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3 text-sm text-slate-400">
+                <span id="results-count">Showing 8 upcoming events</span>
+                <button id="clear-filters-btn" onclick="resetFilters()" class="hidden text-brand-400 hover:text-brand-300 font-medium underline">Reset</button>
+            </div>
+        </div>
+
+        <!-- Events Grid -->
+        <div id="events-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Event Cards dynamically rendered via JS -->
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="empty-state" class="hidden py-16 text-center bg-slate-900/50 rounded-3xl border border-slate-800/80">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-400 text-2xl">
+                <i class="fa-regular fa-calendar-xmark"></i>
+            </div>
+            <h3 class="font-display text-xl font-bold text-white mb-2">No matching events found</h3>
+            <p class="text-slate-400 text-sm max-w-md mx-auto mb-6">Try adjusting your search keywords, changing the city, or clearing your date filter.</p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold transition-all">
+                Clear All Filters
+            </button>
+        </div>
+    </main>
+
+    <!-- Interactive Booking & Checkout Modal -->
+    <div id="booking-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/85 backdrop-blur-md">
+        <div class="min-h-screen px-4 py-6 flex items-center justify-center">
+            <div class="relative w-full max-w-4xl rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
+                
+                <!-- Modal Top Header -->
+                <div class="flex items-center justify-between px-6 py-4 bg-slate-900 border-b border-slate-800">
+                    <div class="flex items-center gap-3">
+                        <span id="modal-step-badge" class="px-2.5 py-1 rounded-lg bg-brand-500/15 text-brand-400 text-xs font-bold uppercase tracking-wider">
+                            Step 1 of 3
+                        </span>
+                        <h3 id="modal-header-title" class="font-display font-bold text-lg text-white truncate max-w-xs sm:max-w-md">
+                            Select Tickets & Seats
+                        </h3>
+                    </div>
+                    <button onclick="closeBookingModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Step Progress Bar -->
+                <div class="w-full h-1 bg-slate-800">
+                    <div id="modal-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-pink-500 transition-all duration-300" style="width: 33.33%"></div>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="p-6">
+                    <!-- Event Summary Banner inside Modal -->
+                    <div id="modal-event-summary" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 mb-6 rounded-2xl bg-slate-950/90 border border-slate-800/80">
+                        <div class="flex items-center gap-4">
+                            <img id="modal-event-img" src="" alt="" class="w-16 h-16 rounded-xl object-cover shrink-0">
+                            <div>
+                                <span id="modal-event-cat" class="text-xs font-semibold text-brand-400 uppercase tracking-wider"></span>
+                                <h4 id="modal-event-title" class="font-display font-bold text-lg text-white"></h4>
+                                <p id="modal-event-meta" class="text-xs text-slate-400 mt-0.5"></p>
+                            </div>
+                        </div>
+                        <div class="text-left sm:text-right">
+                            <span class="text-xs text-slate-400 block">Venue Capacity</span>
+                            <span class="text-xs font-semibold text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>Verified Instant Delivery</span>
+                        </div>
+                    </div>
+
+                    <!-- STEP 1: Ticket Tier & Interactive Seat Map Selection -->
+                    <div id="step-1-view" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Left Column: Seat Map + Ticket Tiers -->
+                        <div class="lg:col-span-7 space-y-6">
+                            <!-- Mode Toggle Tabs -->
+                            <div class="flex p-1 rounded-xl bg-slate-950 border border-slate-800">
+                                <button id="tab-seatmap" onclick="switchSelectionMode('seatmap')" class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-brand-600 text-white transition-all">
+                                    <i class="fa-solid fa-couch mr-1.5"></i>Interactive Seat Map
+                                </button>
+                                <button id="tab-tiers" onclick="switchSelectionMode('tiers')" class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all">
+                                    <i class="fa-solid fa-layer-group mr-1.5"></i>Ticket Tiers & GA
+                                </button>
+                            </div>
+
+                            <!-- Interactive Seat Map Panel -->
+                            <div id="panel-seatmap" class="p-4 rounded-2xl bg-slate-950 border border-slate-800">
+                                <!-- Stage Indicator -->
+                                <div class="w-4/5 mx-auto mb-6 py-2 rounded-b-3xl bg-gradient-to-r from-brand-600/30 via-pink-500/40 to-brand-600/30 border-b-2 border-brand-400 text-center">
+                                    <span class="text-xs font-bold uppercase tracking-widest text-brand-200">Main Stage / Arena Floor</span>
+                                </div>
+
+                                <!-- Seat Legend -->
+                                <div class="flex flex-wrap items-center justify-center gap-4 mb-5 text-xs text-slate-400">
+                                    <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-500/20 border border-amber-400 inline-block"></span> VIP ($180)</div>
+                                    <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-sky-500/20 border border-sky-400 inline-block"></span> Premium ($110)</div>
+                                    <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-800 border border-slate-600 inline-block"></span> Balcony ($65)</div>
+                                    <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-brand-600 border border-brand-400 inline-block"></span> Selected</div>
+                                    <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-900 border border-slate-800 opacity-40 inline-block"></span> Sold</div>
+                                </div>
+
+                                <!-- Dynamic Seat Grid -->
+                                <div id="seat-map-grid" class="space-y-2.5 max-w-md mx-auto select-none">
+                                    <!-- Seats rendered by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Ticket Tiers Panel -->
+                            <div id="panel-tiers" class="hidden space-y-3">
+                                <!-- Tier items rendered by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Real-Time Order Summary -->
+                        <div class="lg:col-span-5 flex flex-col justify-between p-5 rounded-2xl bg-slate-950 border border-slate-800">
+                            <div>
+                                <h4 class="font-display font-bold text-base text-white mb-4 flex items-center justify-between">
+                                    <span>Order Summary</span>
+                                    <span id="total-ticket-count" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">0 Tickets</span>
+                                </h4>
+
+                                <!-- Selected Items List -->
+                                <div id="selected-items-list" class="space-y-2.5 max-h-52 overflow-y-auto pr-1 mb-4">
+                                    <div class="text-center py-8 text-slate-500 text-sm">
+                                        <i class="fa-solid fa-ticket text-2xl mb-2 block opacity-40"></i>
+                                        Click seats on the map or add ticket tiers to begin.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Price Breakdown -->
+                            <div class="border-t border-slate-800 pt-4 space-y-2 text-sm">
+                                <div class="flex justify-between text-slate-400">
+                                    <span>Subtotal</span>
+                                    <span id="price-subtotal">$0.00</span>
+                                </div>
+                                <div class="flex justify-between text-slate-400">
+                                    <span>Service Fee (12%)</span>
+                                    <span id="price-fees">$0.00</span>
+                                </div>
+                                <div class="flex justify-between text-slate-400">
+                                    <span>Facility Tax (8%)</span>
+                                    <span id="price-tax">$0.00</span>
+                                </div>
+                                <div class="flex justify-between text-base font-bold text-white pt-2 border-t border-slate-800">
+                                    <span>Total Due</span>
+                                    <span id="price-total" class="text-brand-400 font-display text-xl">$0.00</span>
+                                </div>
+
+                                <button id="proceed-checkout-btn" onclick="goToCheckout()" disabled 
+                                        class="w-full mt-4 py-3.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-lg shadow-brand-600/25 transition-all flex items-center justify-center gap-2">
+                                    <span>Continue to Checkout</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: Attendee Details & Payment Simulation -->
+                    <div id="step-2-view" class="hidden">
+                        <form id="checkout-form" onsubmit="processPayment(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            <div class="lg:col-span-7 space-y-5">
+                                <!-- Attendee Details -->
+                                <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
+                                    <h4 class="font-display font-bold text-base text-white flex items-center gap-2">
+                                        <i class="fa-regular fa-user text-brand-400"></i> Attendee Information
+                                    </h4>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Full Name *</label>
+                                            <input type="text" id="attendee-name" required placeholder="Alex Rivera" 
+                                                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-500">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Email Address (for QR Tickets) *</label>
+                                            <input type="email" id="attendee-email" required placeholder="alex@example.com" 
+                                                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-500">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Mobile Phone (Optional SMS Pass)</label>
+                                        <input type="tel" id="attendee-phone" placeholder="+1 (555) 234-5678" 
+                                               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-brand-500">
+                                    </div>
+                                </div>
+
+                                <!-- Payment Simulation -->
+                                <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 space-y-4">
+                                    <div class="flex items-center justify-between">
+                                        <h4 class="font-display font-bold text-base text-white flex items-center gap-2">
+                                            <i class="fa-regular fa-credit-card text-pink-400"></i> Payment Details
+                                        </h4>
+                                        <div class="flex items-center gap-2 text-slate-400 text-lg">
+                                            <i class="fa-brands fa-cc-visa"></i>
+                                            <i class="fa-brands fa-cc-mastercard"></i>
+                                            <i class="fa-brands fa-cc-apple-pay"></i>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-400 mb-1.5">Card Number *</label>
+                                        <div class="relative">
+                                            <input type="text" id="card-number" required maxlength="19" placeholder="4532 •••• •••• 8890" value="4532 8910 3412 8890"
+                                                   oninput="formatCardNumber(this)"
+                                                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono focus:outline-none focus:border-brand-500">
+                                            <i class="fa-solid fa-lock absolute right-3.5 top-1/2 -translate-y-1/2 text-emerald-400 text-xs"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Expiry Date *</label>
+                                            <input type="text" id="card-expiry" required maxlength="5" placeholder="09/29" value="09/29"
+                                                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono focus:outline-none focus:border-brand-500">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-medium text-slate-400 mb-1.5">CVC *</label>
+                                            <input type="text" id="card-cvc" required maxlength="4" placeholder="842" value="842"
+                                                   class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white font-mono focus:outline-none focus:border-brand-500">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Column: Final Review -->
+                            <div class="lg:col-span-5 flex flex-col justify-between p-5 rounded-2xl bg-slate-950 border border-slate-800">
+                                <div>
+                                    <h4 class="font-display font-bold text-base text-white mb-3">Final Order Review</h4>
+                                    <div id="checkout-review-items" class="space-y-2 text-xs text-slate-300 max-h-48 overflow-y-auto mb-4"></div>
+                                </div>
+
+                                <div class="border-t border-slate-800 pt-4 space-y-3">
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-sm text-slate-400">Total Charge</span>
+                                        <span id="checkout-final-total" class="font-display text-2xl font-bold text-brand-400">$0.00</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 leading-relaxed">
+                                        By completing this purchase, you agree to VibePass's instant digital delivery terms. Tickets are backed by our 100% Buyer Guarantee.
+                                    </p>
+                                    <div class="flex gap-3 pt-2">
+                                        <button type="button" onclick="backToStep1()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition-colors">
+                                            Back
+                                        </button>
+                                        <button type="submit" id="pay-now-btn" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-pink-600 hover:from-brand-500 hover:to-pink-500 text-white font-semibold text-sm shadow-lg shadow-brand-600/30 transition-all flex items-center justify-center gap-2">
+                                            <i class="fa-solid fa-shield-halved"></i>
+                                            <span>Complete Purchase</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- STEP 3: Instant Digital QR Code E-Ticket Confirmation -->
+                    <div id="step-3-view" class="hidden">
+                        <div class="text-center max-w-lg mx-auto mb-6">
+                            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center text-2xl">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <h3 class="font-display text-2xl font-bold text-white">Booking Confirmed!</h3>
+                            <p id="confirmation-subtitle" class="text-sm text-slate-400 mt-1">Your e-tickets have been generated and saved to My Tickets.</p>
+                        </div>
+
+                        <!-- Digital E-Ticket Pass Card -->
+                        <div class="max-w-md mx-auto rounded-3xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl">
+                            <!-- Top Gradient Banner -->
+                            <div class="p-5 bg-gradient-to-r from-brand-600 via-purple-600 to-pink-600 text-white">
+                                <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider opacity-90 mb-1">
+                                    <span>VibePass Official E-Ticket</span>
+                                    <span id="ticket-order-id">#VP-90421</span>
+                                </div>
+                                <h4 id="ticket-event-title" class="font-display text-xl font-bold leading-snug">Event Title</h4>
+                                <p id="ticket-event-venue" class="text-xs text-white/90 mt-1">Venue & Date</p>
+                            </div>
+
+                            <!-- Ticket Body -->
+                            <div class="p-6 space-y-5">
+                                <div class="grid grid-cols-2 gap-4 text-xs">
+                                    <div>
+                                        <span class="text-slate-500 block uppercase">Attendee</span>
+                                        <span id="ticket-holder-name" class="font-semibold text-white text-sm">Alex Rivera</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-slate-500 block uppercase">Admit Count</span>
+                                        <span id="ticket-admit-count" class="font-semibold text-brand-400 text-sm">2 Tickets</span>
+                                    </div>
+                                    <div class="col-span-2">
+                                        <span class="text-slate-500 block uppercase">Seats / Tier Access</span>
+                                        <span id="ticket-seats-list" class="font-semibold text-slate-200 text-sm">VIP Row A Seat 3, VIP Row A Seat 4</span>
+                                    </div>
+                                </div>
+
+                                <!-- Perforated Divider -->
+                                <div class="relative flex items-center py-2">
+                                    <div class="w-6 h-6 rounded-full bg-slate-900 -ml-9 border-r border-slate-800"></div>
+                                    <div class="flex-1 border-t-2 border-dashed border-slate-800"></div>
+                                    <div class="w-6 h-6 rounded-full bg-slate-900 -mr-9 border-l border-slate-800"></div>
+                                </div>
+
+                                <!-- Dynamic SVG QR Code Container -->
+                                <div class="flex flex-col items-center justify-center">
+                                    <div id="qr-code-container" class="p-3 bg-white rounded-2xl shadow-inner">
+                                        <!-- Crisp SVG QR code generated via JS -->
+                                    </div>
+                                    <span id="ticket-barcode-text" class="mt-2.5 font-mono text-xs tracking-widest text-slate-400">VP-2026-8849-X9A</span>
+                                    <span class="text-[11px] text-slate-500 mt-0.5">Scan at venue gate for instant entry</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confirmation Actions -->
+                        <div class="max-w-md mx-auto mt-6 flex flex-col sm:flex-row gap-3">
+                            <button onclick="copyTicketCode()" class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2">
+                                <i class="fa-regular fa-copy"></i> Copy Pass ID
+                            </button>
+                            <button onclick="closeBookingModal()" class="flex-1 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold transition-colors">
+                                Done & Browse More
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saved Tickets Wallet Modal -->
+    <div id="wallet-modal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-950/85 backdrop-blur-md">
+        <div class="min-h-screen px-4 py-8 flex items-center justify-center">
+            <div class="relative w-full max-w-2xl rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-wallet text-brand-400"></i>
+                        <h3 class="font-display font-bold text-lg text-white">My Digital Tickets</h3>
+                    </div>
+                    <button onclick="closeMyTicketsModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div id="wallet-tickets-list" class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+                    <!-- Saved tickets rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-10 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-bold text-base text-slate-300">Vibe<span class="text-brand-500">Pass</span></span>
+                <span>• Live Event Ticketing Platform</span>
+            </div>
+            <p>© 2026 VibePass Inc. All tickets verified with dynamic QR encryption.</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // 1. MOCK EVENT DATABASE
+        // ==========================================
+        const EVENTS_DATA = [
+            {
+                id: 1,
+                title: "Neon Horizon: Eclipse World Tour",
+                category: "Concerts",
+                city: "New York",
+                venue: "Madison Square Garden",
+                date: "2026-12-28",
+                time: "8:00 PM",
+                startingPrice: 65,
+                badge: "Selling Fast",
+                image: "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=800&q=80",
+                tiers: [
+                    { id: "vip", name: "VIP Front Stage Pit", price: 180, desc: "Early venue entry, VIP lounge access & commemorative lanyard." },
+                    { id: "prem", name: "Lower Bowl Reserved", price: 110, desc: "Prime elevated sightlines close to the main stage." },
+                    { id: "ga", name: "General Admission / Balcony", price: 65, desc: "Standard entry with full arena audio-visual view." }
+                ],
+                soldSeats: ["A2", "A5", "B3", "B4", "C1", "D6"]
+            },
+            {
+                id: 2,
+                title: "Metro Strikers vs. Titan United Final",
+                category: "Sports",
+                city: "London",
+                venue: "Wembley Arena Stadium",
+                date: "2026-12-30",
+                time: "7:30 PM",
+                startingPrice: 85,
+                badge: "Championship",
+                image: "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=800&q=80",
+                tiers: [
+                    { id: "vip", name: "Club Hospitality Box", price: 240, desc: "All-inclusive gourmet dining, padded midfield seating." },
+                    { id: "prem", name: "Sideline Lower Tier", price: 135, desc: "Close to pitch action behind team benches." },
+                    { id: "ga", name: "Supporters Upper Stand", price: 85, desc: "High-energy fan section with panoramic pitch views." }
+                ],
+                soldSeats: ["A1", "A4", "B2", "B5", "C3", "C4", "D2"]
+            },
+            {
+                id: 3,
+                title: "The Phantom Symphony: Broadway Gala",
+                category: "Theater",
+                city: "New York",
+                venue: "Majestic Lyric Theater",
+                date: "2027-01-05",
+                time: "7:00 PM",
+                startingPrice: 95,
+                badge: "Limited Run",
+                image: "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?auto=format&fit=crop&w=800&q=80",
+                tiers: [
+                    { id: "vip", name: "Orchestra Center VIP", price: 210, desc: "Rows A-D center orchestra + cast playbill signing." },
+                    { id: "prem", name: "Front Mezzanine", price: 140, desc: "Unobstructed first-row balcony view of full stage." },
+                    { id: "ga", name: "Rear Balcony", price: 95, desc: "Classic theater acoustics at an accessible price." }
+                ],
+                soldSeats: ["A3", "A4", "B1", "C5", "D1", "D4"]
+            },
+            {
+                id: 4,
+                title: "Solstice Desert Music & Arts Festival",
+                category: "Festivals",
+                city: "Austin",
+                venue: "Zilker Park Grounds",
+                date: "2027-01-14",
+                time: "2:00 PM",
+                startingPrice: 120,
+                badge: "3-Day Pass",
+                image: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=800&q=80",
+                tiers: [
+                    { id: "vip", name: "VIP Oasis 3-Day Pass", price: 295, desc: "Air-conditioned lounges, express lanes & viewing decks." },
+                    { id: "prem", name: "GA+ Weekend Pass", price: 185, desc: "Dedicated festival entrance & shaded chill zones." },
+                    { id: "ga", name: "General Admission 3-Day", price: 120, desc: "Access to all 5 music stages and art installations." }
+                ],
+                soldSeats: ["A1", "A2", "B6", "C2", "D5"]
+            },
+            {
+                id: 5,
+                title: "Starlight Chamber Orchestra: Winter Nocturne",
+                category: "Concerts",
+                city: "Chicago",
+                venue: "Symphony Center Hall",
+                date: "2027-01-18",
+                time: "8:00 PM",
+                startingPrice: 55,
+                badge: "Critics Pick",
+                image: "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=800&q=80",
+                tiers: [
+                    { id: "vip", name: "Conductor's Circle Box", price: 150, desc: "Private box seating with intermission champagne service." },
+                    { id: "prem", name: "Main Floor Parquet", price: 95, desc: "Acoustic sweet-spot seating on the main hall floor." },
+                    { id: "ga", name: "Upper Gallery", price: 55, desc: "Elevated overview of the entire 80-piece orchestra." }
+                ],
+                soldSeats: ["B2", "B3", "C4", "D3"]
+            },
+            {
+                id: 6,
+                title: "Pacific Hoops All-Star Showcase",
+                category: "Sports",
+                city: "Los Angeles",
+                venue: "Crypto.com Arena",
+                date: "2027-01-22",
+                time: "6:30 PM",
+                startingPrice: 110,
+                badge: "High Demand",
+                image: "https://images.unsplash.com/photo-1504450758481-7338eba7524a?auto=format&fit=crop&w=800&q=80",
+                tiers: [
+                    { id: "vip", name: "Courtside Baseline VIP", price: 350, desc: "Row 1-2 courtside seats with tunnel club access." },
+                    { id: "prem", name: "Premier Concourse", price: 175, desc: "Mid-level suite-style seating with in-seat service." },
+                    { id: "ga", name: "Upper Bowl Center", price: 110, desc: "Full court perspective for dunk contest & game." }
+                ],
+                soldSeats: ["A1", "A2", "A3", "B4", "B5", "C1", "C6", "D2"]
+            },
+            {
+                id: 7,
+                title: "Cyberpunk Live: Synthwave Audio-Visual",
+                category: "Festivals",
+                city: "Los Angeles",
+                venue: "Hollywood Palladium",
+                date: "2027-02-02",
+                time: "9:00 PM",
+                startingPrice: 70,
+                badge: "18+ Event",
+                image: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=800&q=80",
+                tiers: [
+                    { id: "vip", name: "Mezzanine VIP Table", price: 165, desc: "Reserved balcony table overlooking the laser rig." },
+                    { id: "prem", name: "Fast-Track Floor", price: 95, desc: "Skip the line + main dancefloor access." },
+                    { id: "ga", name: "General Admission", price: 70, desc: "Standard entry to the main hall." }
+                ],
+                soldSeats: ["A5", "B1", "C3", "D6"]
+            },
+            {
+                id: 8,
+                title: "Macbeth: Reimagined in Noir",
+                category: "Theater",
+                city: "London",
+                venue: "Royal Victoria Playhouse",
+                date: "2027-02-10",
+                time: "7:30 PM",
+                startingPrice: 60,
+                badge: "New Production",
+                image: "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=800&q=80",
+                tiers: [
+                    { id: "vip", name: "Royal Stalls Front", price: 145, desc: "Closest rows to the immersive revolving stage." },
+                    { id: "prem", name: "Dress Circle Center", price: 90, desc: "Elevated center seating with crystal-clear sightlines." },
+                    { id: "ga", name: "Upper Circle", price: 60, desc: "Standard gallery seating." }
+                ],
+                soldSeats: ["A2", "B4", "C2"]
+            }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        let state = {
+            selectedEvent: null,
+            selectionMode: 'seatmap', // 'seatmap' | 'tiers'
+            selectedSeats: [],        // Array of { id, label, tierName, price }
+            tierQuantities: { vip: 0, prem: 0, ga: 0 },
+            purchasedTickets: [],     // Saved e-tickets in session wallet
+            lastOrder: null
+        };
+
+        // ==========================================
+        // 3. INITIALIZATION & FILTERING
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderEvents(EVENTS_DATA);
+            updateWalletBadge();
+        });
+
+        function renderEvents(eventsList) {
+            const grid = document.getElementById('events-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countLabel = document.getElementById('results-count');
+
+            countLabel.textContent = `Showing ${eventsList.length} upcoming event${eventsList.length === 1 ? '' : 's'}`;
+
+            if (eventsList.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = eventsList.map(ev => {
+                const formattedDate = new Date(ev.date + 'T00:00:00').toLocaleDateString('en-US', {
+                    month: 'short', day: 'numeric', year: 'numeric'
+                });
+
+                return `
+                <article class="group flex flex-col justify-between rounded-2xl bg-slate-900 border border-slate-800/90 hover:border-brand-500/50 overflow-hidden shadow-lg hover:shadow-brand-950/30 transition-all duration-300">
+                    <div>
+                        <!-- Poster Image -->
+                        <div class="relative h-48 overflow-hidden bg-slate-800">
+                            <img src="${ev.image}" 
+                                 onerror="this.src='https://placehold.co/600x400/1e1b4b/c4b5fd?text=${encodeURIComponent(ev.category)}'"
+                                 alt="${ev.title}" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md border border-slate-700/70 text-[11px] font-semibold text-brand-300 uppercase tracking-wider">
+                                ${ev.category}
+                            </span>
+                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-brand-600/90 text-white text-[11px] font-bold">
+                                ${ev.badge}
+                            </span>
+                        </div>
+
+                        <!-- Card Details -->
+                        <div class="p-5">
+                            <div class="flex items-center gap-2 text-xs text-brand-400 font-semibold mb-1.5">
+                                <i class="fa-regular fa-calendar"></i>
+                                <span>${formattedDate} • ${ev.time}</span>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white group-hover:text-brand-300 transition-colors line-clamp-2 mb-2">
+                                ${ev.title}
+                            </h3>
+                            <p class="text-xs text-slate-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-slate-500"></i>
+                                <span class="truncate">${ev.venue}, ${ev.city}</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Price & CTA -->
+                    <div class="px-5 py-4 bg-slate-950/60 border-t border-slate-800/80 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] text-slate-500 block uppercase">From</span>
+                            <span class="font-display font-bold text-lg text-white">$${ev.startingPrice}</span>
+                        </div>
+                        <button onclick="openBookingModal(${ev.id})" 
+                                class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-brand-600/20 transition-all active:scale-95">
+                            Get Tickets
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        function filterByCategory(category) {
+            document.getElementById('category-filter').value = category;
+            // Update active pill styling
+            document.querySelectorAll('.cat-pill').forEach(pill => {
+                if (pill.dataset.cat === category) {
+                    pill.className = 'cat-pill active px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 text-white transition-all shrink-0';
+                } else {
+                    pill.className = 'cat-pill px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition-all shrink-0';
+                }
+            });
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const keyword = document.getElementById('search-input').value.trim().toLowerCase();
+            const category = document.getElementById('category-filter').value;
+            const city = document.getElementById('city-filter').value;
+            const date = document.getElementById('date-filter').value;
+
+            const hasActiveFilter = keyword !== '' || category !== 'All' || city !== 'All' || date !== '';
+            document.getElementById('clear-filters-btn').classList.toggle('hidden', !hasActiveFilter);
+
+            const filtered = EVENTS_DATA.filter(ev => {
+                const matchesKeyword = ev.title.toLowerCase().includes(keyword) || 
+                                       ev.venue.toLowerCase().includes(keyword) || 
+                                       ev.city.toLowerCase().includes(keyword);
+                const matchesCat = category === 'All' || ev.category === category;
+                const matchesCity = city === 'All' || ev.city === city;
+                const matchesDate = date === '' || ev.date === date;
+
+                return matchesKeyword && matchesCat && matchesCity && matchesDate;
+            });
+
+            renderEvents(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('category-filter').value = 'All';
+            document.getElementById('city-filter').value = 'All';
+            document.getElementById('date-filter').value = '';
+            filterByCategory('All');
+        }
+
+        // ==========================================
+        // 4. BOOKING MODAL & SEAT / TIER SELECTION
+        // ==========================================
+        function openBookingModal(eventId) {
+            const ev = EVENTS_DATA.find(e => e.id === eventId);
+            if (!ev) return;
+
+            state.selectedEvent = ev;
+            state.selectedSeats = [];
+            state.tierQuantities = { vip: 0, prem: 0, ga: 0 };
+            state.selectionMode = 'seatmap';
+
+            // Populate Event Banner in Modal
+            const formattedDate = new Date(ev.date + 'T00:00:00').toLocaleDateString('en-US', {
+                weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'
+            });
+            document.getElementById('modal-event-img').src = ev.image;
+            document.getElementById('modal-event-cat').textContent = ev.category;
+            document.getElementById('modal-event-title').textContent = ev.title;
+            document.getElementById('modal-event-meta').textContent = `${formattedDate} at ${ev.time} • ${ev.venue}, ${ev.city}`;
+
+            // Reset Modal to Step 1
+            setModalStep(1);
+            switchSelectionMode('seatmap');
+            renderSeatMap();
+            renderTicketTiers();
+            updateOrderSummary();
+
+            document.getElementById('booking-modal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeBookingModal() {
+            document.getElementById('booking-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function setModalStep(step) {
+            document.getElementById('step-1-view').classList.toggle('hidden', step !== 1);
+            document.getElementById('step-2-view').classList.toggle('hidden', step !== 2);
+            document.getElementById('step-3-view').classList.toggle('hidden', step !== 3);
+
+            const badge = document.getElementById('modal-step-badge');
+            const title = document.getElementById('modal-header-title');
+            const progress = document.getElementById('modal-progress-bar');
+
+            if (step === 1) {
+                badge.textContent = 'Step 1 of 3';
+                title.textContent = 'Select Tickets & Seats';
+                progress.style.width = '33.33%';
+            } else if (step === 2) {
+                badge.textContent = 'Step 2 of 3';
+                title.textContent = 'Attendee & Payment';
+                progress.style.width = '66.66%';
+            } else {
+                badge.textContent = 'Confirmed';
+                title.textContent = 'Your Digital E-Ticket';
+                progress.style.width = '100%';
+            }
+        }
+
+        function switchSelectionMode(mode) {
+            state.selectionMode = mode;
+            const tabSeat = document.getElementById('tab-seatmap');
+            const tabTiers = document.getElementById('tab-tiers');
+            const panelSeat = document.getElementById('panel-seatmap');
+            const panelTiers = document.getElementById('panel-tiers');
+
+            if (mode === 'seatmap') {
+                tabSeat.className = 'flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-brand-600 text-white transition-all';
+                tabTiers.className = 'flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all';
+                panelSeat.classList.remove('hidden');
+                panelTiers.classList.add('hidden');
+            } else {
+                tabTiers.className = 'flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold bg-brand-600 text-white transition-all';
+                tabSeat.className = 'flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all';
+                panelTiers.classList.remove('hidden');
+                panelSeat.classList.add('hidden');
+            }
+        }
+
+        // Render Interactive 4-Row x 6-Col Seat Map
+        function renderSeatMap() {
+            const container = document.getElementById('seat-map-grid');
+            const ev = state.selectedEvent;
+            const rows = [
+                { row: 'A', tier: ev.tiers[0], style: 'bg-amber-500/20 border-amber-400 text-amber-200 hover:bg-amber-500/40' },
+                { row: 'B', tier: ev.tiers[1], style: 'bg-sky-500/20 border-sky-400 text-sky-200 hover:bg-sky-500/40' },
+                { row: 'C', tier: ev.tiers[1], style: 'bg-sky-500/20 border-sky-400 text-sky-200 hover:bg-sky-500/40' },
+                { row: 'D', tier: ev.tiers[2], style: 'bg-slate-800 border-slate-600 text-slate-300 hover:bg-slate-700' }
+            ];
+
+            container.innerHTML = rows.map(r => {
+                let seatsHtml = '';
+                for (let col = 1; col <= 6; col++) {
+                    const seatId = `${r.row}${col}`;
+                    const isSold = ev.soldSeats.includes(seatId);
+                    const isSelected = state.selectedSeats.some(s => s.id === seatId);
+                    const aisleSpacer = col === 3 ? 'mr-4' : '';
+
+                    if (isSold) {
+                        seatsHtml += `
+                            <button type="button" disabled title="Sold Out"
+                                class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-slate-900 border border-slate-800 text-slate-700 text-xs font-mono cursor-not-allowed ${aisleSpacer}">
+                                <i class="fa-solid fa-xmark text-[10px]"></i>
+                            </button>`;
+                    } else if (isSelected) {
+                        seatsHtml += `
+                            <button type="button" onclick="toggleSeat('${seatId}', '${r.tier.name}', ${r.tier.price})"
+                                class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-brand-600 border-2 border-white text-white text-xs font-bold shadow-md shadow-brand-500/40 transition-all scale-105 ${aisleSpacer}">
+                                ${seatId}
+                            </button>`;
+                    } else {
+                        seatsHtml += `
+                            <button type="button" onclick="toggleSeat('${seatId}', '${r.tier.name}', ${r.tier.price})"
+                                title="${seatId} • ${r.tier.name} ($${r.tier.price})"
+                                class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border text-xs font-semibold transition-all ${r.style} ${aisleSpacer}">
+                                ${seatId}
+                            </button>`;
+                    }
+                }
+
+                return `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="w-5 text-xs font-bold text-slate-500">${r.row}</span>
+                        <div class="flex items-center gap-1.5">${seatsHtml}</div>
+                        <span class="w-10 text-right text-[11px] font-semibold text-slate-400">$${r.tier.price}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleSeat(seatId, tierName, price) {
+            const existingIdx = state.selectedSeats.findIndex(s => s.id === seatId);
+            if (existingIdx > -1) {
+                state.selectedSeats.splice(existingIdx, 1);
+            } else {
+                if (state.selectedSeats.length >= 8) {
+                    showToast('Maximum 8 seats per transaction.', 'warning');
+                    return;
+                }
+                state.selectedSeats.push({
+                    id: seatId,
+                    label: `Row ${seatId[0]} • Seat ${seatId.slice(1)} (${tierName})`,
+                    price: price
+                });
+            }
+            renderSeatMap();
+            updateOrderSummary();
+        }
+
+        // Render Ticket Tiers (GA / Quantity Steppers)
+        function renderTicketTiers() {
+            const container = document.getElementById('panel-tiers');
+            const ev = state.selectedEvent;
+
+            container.innerHTML = ev.tiers.map(tier => {
+                const qty = state.tierQuantities[tier.id] || 0;
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-950 border ${qty > 0 ? 'border-brand-500' : 'border-slate-800'} flex items-center justify-between gap-4 transition-colors">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <h5 class="font-display font-bold text-sm sm:text-base text-white">${tier.name}</h5>
+                                <span class="px-2 py-0.5 rounded-md bg-brand-500/15 text-brand-300 text-xs font-bold">$${tier.price}</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">${tier.desc}</p>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0">
+                            <button type="button" onclick="adjustTierQty('${tier.id}', -1)" 
+                                    class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-minus text-xs"></i>
+                            </button>
+                            <span class="w-6 text-center font-bold text-sm text-white">${qty}</span>
+                            <button type="button" onclick="adjustTierQty('${tier.id}', 1)" 
+                                    class="w-8 h-8 rounded-lg bg-brand-600 hover:bg-brand-500 text-white flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function adjustTierQty(tierId, delta) {
+            const current = state.tierQuantities[tierId] || 0;
+            const next = Math.max(0, Math.min(8, current + delta));
+            state.tierQuantities[tierId] = next;
+            renderTicketTiers();
+            updateOrderSummary();
+        }
+
+        // Calculate Totals & Update Order Summary UI
+        function getCartItems() {
+            const items = [];
+            // Add Seat Map selections
+            state.selectedSeats.forEach(s => {
+                items.push({ key: `seat-${s.id}`, title: s.label, qty: 1, unitPrice: s.price, total: s.price, seatId: s.id });
+            });
+            // Add Tier selections
+            if (state.selectedEvent) {
+                state.selectedEvent.tiers.forEach(t => {
+                    const q = state.tierQuantities[t.id] || 0;
+                    if (q > 0) {
+                        items.push({ key: `tier-${t.id}`, title: `${t.name} (GA)`, qty: q, unitPrice: t.price, total: q * t.price, tierId: t.id });
+                    }
+                });
+            }
+            return items;
+        }
+
+        function updateOrderSummary() {
+            const items = getCartItems();
+            const listEl = document.getElementById('selected-items-list');
+            const countEl = document.getElementById('total-ticket-count');
+            const checkoutBtn = document.getElementById('proceed-checkout-btn');
+
+            const totalTickets = items.reduce((sum, item) => sum + item.qty, 0);
+            const subtotal = items.reduce((sum, item) => sum + item.total, 0);
+            const fees = subtotal * 0.12;
+            const tax = subtotal * 0.08;
+            const grandTotal = subtotal + fees + tax;
+
+            countEl.textContent = `${totalTickets} Ticket${totalTickets === 1 ? '' : 's'}`;
+            document.getElementById('price-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('price-fees').textContent = `$${fees.toFixed(2)}`;
+            document.getElementById('price-tax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('price-total').textContent = `$${grandTotal.toFixed(2)}`;
+
+            checkoutBtn.disabled = totalTickets === 0;
+
+            if (items.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-8 text-slate-500 text-sm">
+                        <i class="fa-solid fa-ticket text-2xl mb-2 block opacity-40"></i>
+                        Click seats on the map or add ticket tiers to begin.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = items.map(item => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800/80 text-xs">
+                    <div class="truncate">
+                        <span class="font-semibold text-slate-200 block truncate">${item.title}</span>
+                        <span class="text-slate-500">${item.qty} × $${item.unitPrice.toFixed(2)}</span>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-bold text-white">$${item.total.toFixed(2)}</span>
+                        <button type="button" onclick="removeCartItem('${item.seatId || ''}', '${item.tierId || ''}')" 
+                                class="text-slate-500 hover:text-rose-400 transition-colors p-1">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeCartItem(seatId, tierId) {
+            if (seatId) {
+                state.selectedSeats = state.selectedSeats.filter(s => s.id !== seatId);
+                renderSeatMap();
+            }
+            if (tierId) {
+                state.tierQuantities[tierId] = 0;
+                renderTicketTiers();
+            }
+            updateOrderSummary();
+        }
+
+        // ==========================================
+        // 5. CHECKOUT & E-TICKET GENERATION
+        // ==========================================
+        function goToCheckout() {
+            const items = getCartItems();
+            if (items.length === 0) return;
+
+            const subtotal = items.reduce((sum, i) => sum + i.total, 0);
+            const grandTotal = subtotal * 1.20;
+
+            document.getElementById('checkout-final-total').textContent = `$${grandTotal.toFixed(2)}`;
+            document.getElementById('checkout-review-items').innerHTML = items.map(item => `
+                <div class="flex justify-between py-1.5 border-b border-slate-800/70">
+                    <span class="truncate pr-2">${item.qty}× ${item.title}</span>
+                    <span class="font-semibold text-white shrink-0">$${item.total.toFixed(2)}</span>
+                </div>
+            `).join('') + `
+                <div class="flex justify-between py-1.5 text-slate-400">
+                    <span>Fees & Taxes (20%)</span>
+                    <span>$${(subtotal * 0.20).toFixed(2)}</span>
+                </div>
+            `;
+
+            setModalStep(2);
+        }
+
+        function backToStep1() {
+            setModalStep(1);
+        }
+
+        function formatCardNumber(input) {
+            let val = input.value.replace(/\D/g, '').substring(0, 16);
+            input.value = val.replace(/(.{4})/g, '$1 ').trim();
+        }
+
+        function processPayment(e) {
+            e.preventDefault();
+            const payBtn = document.getElementById('pay-now-btn');
+            const originalHTML = payBtn.innerHTML;
+            payBtn.disabled = true;
+            payBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Processing Payment...`;
+
+            setTimeout(() => {
+                payBtn.disabled = false;
+                payBtn.innerHTML = originalHTML;
+
+                const attendeeName = document.getElementById('attendee-name').value.trim();
+                const attendeeEmail = document.getElementById('attendee-email').value.trim();
+                const items = getCartItems();
+                const totalTickets = items.reduce((sum, i) => sum + i.qty, 0);
+                const subtotal = items.reduce((sum, i) => sum + i.total, 0);
+                const grandTotal = (subtotal * 1.20).toFixed(2);
+
+                // Mark selected seats as sold for realism
+                state.selectedSeats.forEach(s => {
+                    if (!state.selectedEvent.soldSeats.includes(s.id)) {
+                        state.selectedEvent.soldSeats.push(s.id);
+                    }
+                });
+
+                const orderId = `VP-${Math.floor(10000 + Math.random() * 90000)}`;
+                const passCode = `VP-2026-${Math.floor(1000 + Math.random() * 9000)}-${Math.random().toString(36).substring(2, 5).toUpperCase()}`;
+                const seatsSummary = items.map(i => `${i.qty}× ${i.title}`).join(', ');
+                const formattedDate = new Date(state.selectedEvent.date + 'T00:00:00').toLocaleDateString('en-US', {
+                    month: 'short', day: 'numeric', year: 'numeric'
+                });
+
+                const ticketRecord = {
+                    orderId,
+                    passCode,
+                    eventTitle: state.selectedEvent.title,
+                    venueMeta: `${state.selectedEvent.venue}, ${state.selectedEvent.city} • ${formattedDate} (${state.selectedEvent.time})`,
+                    attendeeName,
+                    attendeeEmail,
+                    totalTickets,
+                    seatsSummary,
+                    grandTotal
+                };
+
+                state.lastOrder = ticketRecord;
+                state.purchasedTickets.unshift(ticketRecord);
+                updateWalletBadge();
+
+                // Populate Step 3 E-Ticket UI
+                document.getElementById('confirmation-subtitle').textContent = `Sent to ${attendeeEmail} and saved to My Tickets.`;
+                document.getElementById('ticket-order-id').textContent = `#${orderId}`;
+                document.getElementById('ticket-event-title').textContent = ticketRecord.eventTitle;
+                document.getElementById('ticket-event-venue').textContent = ticketRecord.venueMeta;
+                document.getElementById('ticket-holder-name').textContent = attendeeName;
+                document.getElementById('ticket-admit-count').textContent = `${totalTickets} Ticket${totalTickets > 1 ? 's' : ''}`;
+                document.getElementById('ticket-seats-list').textContent = seatsSummary;
+                document.getElementById('ticket-barcode-text').textContent = passCode;
+                document.getElementById('qr-code-container').innerHTML = generateSVGQRCode(passCode, 148);
+
+                setModalStep(3);
+                showToast('Payment successful! Your digital QR ticket is ready.', 'success');
+            }, 900);
+        }
+
+        // Deterministic Crisp SVG QR Code Generator (No external dependencies)
+        function generateSVGQRCode(seedString, size = 148) {
+            const gridCount = 21;
+            const cellSize = size / gridCount;
+            let hash = 0;
+            for (let i = 0; i < seedString.length; i++) {
+                hash = ((hash << 5) - hash) + seedString.charCodeAt(i);
+                hash |= 0;
+            }
+
+            const isFinderPattern = (r, c) => {
+                // Top-left, Top-right, Bottom-left 7x7 finder boxes
+                if (r < 7 && c < 7) return true;
+                if (r < 7 && c >= gridCount - 7) return true;
+                if (r >= gridCount - 7 && c < 7) return true;
+                return false;
+            };
+
+            const getFinderFill = (r, c) => {
+                let lr = r, lc = c;
+                if (r < 7 && c >= gridCount - 7) lc = c - (gridCount - 7);
+                if (r >= gridCount - 7 && c < 7) lr = r - (gridCount - 7);
+                if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+                if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return true;
+                return false;
+            };
+
+            let rects = '';
+            for (let r = 0; r < gridCount; r++) {
+                for (let c = 0; c < gridCount; c++) {
+                    let filled = false;
+                    if (isFinderPattern(r, c)) {
+                        filled = getFinderFill(r, c);
+                    } else if (r === 6 || c === 6) {
+                        filled = (r + c) % 2 === 0;
+                    } else {
+                        const val = Math.abs(Math.sin(hash + r * 31 + c * 17));
+                        filled = val > 0.48;
+                    }
+                    if (filled) {
+                        rects += `<rect x="${(c * cellSize).toFixed(2)}" y="${(r * cellSize).toFixed(2)}" width="${cellSize.toFixed(2)}" height="${cellSize.toFixed(2)}" fill="#0f172a"/>`;
+                    }
+                }
+            }
+
+            return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" class="rounded-lg">${rects}</svg>`;
+        }
+
+        function copyTicketCode() {
+            if (!state.lastOrder) return;
+            const tempInput = document.createElement('input');
+            tempInput.value = state.lastOrder.passCode;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`Copied Pass ID: ${state.lastOrder.passCode}`, 'success');
+        }
+
+        // ==========================================
+        // 6. SAVED TICKETS WALLET MODAL
+        // ==========================================
+        function updateWalletBadge() {
+            const badge = document.getElementById('saved-tickets-badge');
+            if (state.purchasedTickets.length > 0) {
+                badge.textContent = state.purchasedTickets.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function openMyTicketsModal() {
+            const container = document.getElementById('wallet-tickets-list');
+            if (state.purchasedTickets.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-slate-800 text-slate-400 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-ticket"></i>
+                        </div>
+                        <h4 class="font-display font-bold text-white text-base">No tickets purchased yet</h4>
+                        <p class="text-xs text-slate-400 mt-1 max-w-xs mx-auto">Select an upcoming concert, game, or show to book your first instant QR e-ticket.</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = state.purchasedTickets.map(t => `
+                    <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="space-y-1 text-center sm:text-left">
+                            <div class="flex items-center justify-center sm:justify-start gap-2">
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[11px] font-bold">#${t.orderId}</span>
+                                <span class="text-xs text-slate-400">${t.totalTickets} Ticket${t.totalTickets > 1 ? 's' : ''}</span>
+                            </div>
+                            <h4 class="font-display font-bold text-base text-white">${t.eventTitle}</h4>
+                            <p class="text-xs text-slate-400">${t.venueMeta}</p>
+                            <p class="text-xs text-brand-300 font-medium pt-1">${t.seatsSummary}</p>
+                        </div>
+                        <div class="flex flex-col items-center shrink-0">
+                            <div class="p-2 bg-white rounded-xl">
+                                ${generateSVGQRCode(t.passCode, 84)}
+                            </div>
+                            <span class="font-mono text-[10px] text-slate-400 mt-1">${t.passCode}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('wallet-modal').classList.remove('hidden');
+        }
+
+        function closeMyTicketsModal() {
+            document.getElementById('wallet-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 7. TOAST NOTIFICATIONS (NO ALERT())
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const iconClass = type === 'success' ? 'fa-circle-check text-emerald-400' :
+                              type === 'warning' ? 'fa-triangle-exclamation text-amber-400' :
+                              'fa-circle-info text-brand-400';
+
+            toast.className = 'pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-sm shadow-2xl transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
